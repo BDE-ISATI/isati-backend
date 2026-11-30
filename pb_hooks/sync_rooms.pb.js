@@ -8,3 +8,11 @@ routerAdd("POST", "/api/isati/sync-rooms", (e) => {
   return e.json(result.status === "success" ? 200 : 500, result)
 
 }, $apis.requireSuperuserAuth())
+
+// room_sync_config est un singleton : un seul enregistrement de config.
+onRecordCreate((e) => {
+  if (e.app.countRecords("room_sync_config") > 0) {
+    throw new BadRequestError("room_sync_config ne peut contenir qu'un seul enregistrement : modifie l'existant.")
+  }
+  e.next()
+}, "room_sync_config")

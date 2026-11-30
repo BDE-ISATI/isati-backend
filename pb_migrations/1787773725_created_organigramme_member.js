@@ -1,5 +1,15 @@
 /// <reference path="../pb_data/types.d.ts" />
 migrate((app) => {
+  // La collection a pu être créée par l'ancienne migration
+  // 1788518622_created_organigramme_member.js (historique de main) :
+  // dans ce cas on ne la recrée pas.
+  try {
+    app.findCollectionByNameOrId("pbc_413403532")
+    return
+  } catch (_) {
+    // absente : on la crée ci-dessous
+  }
+
   const collection = new Collection({
     "createRule": null,
     "deleteRule": null,
