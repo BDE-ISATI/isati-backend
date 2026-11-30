@@ -36,3 +36,13 @@ cronAdd("purge_proofs", "0 3 * * *", () => {
     }
   }
 })
+
+cronAdd("sync_rooms", "*/15 * * * *", () => {
+  const { syncAllRooms } = require(`${__hooks}/utils/rooms.js`)
+  const result = syncAllRooms()
+  // syncAllRooms renvoie l'erreur au lieu de la lever : on la relance
+  // pour que l'échec soit visible (ex. bouton "Run" de l'admin).
+  if (result.status !== "success") {
+    throw new Error(`[sync_rooms] ${result.message}`)
+  }
+})

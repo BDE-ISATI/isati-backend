@@ -1,16 +1,18 @@
 /// <reference path="../pb_data/types.d.ts" />
 
-cronAdd("sync_rooms_availability", "*/15 * * * *", () => {
-    const { syncAllRooms } = require(`${__hooks}/utils/rooms.js`);
-    syncAllRooms();
-});
+routerAdd("POST", "/api/isati/sync-rooms", (e) => {
 
-routerAdd("POST", "/api/sync-rooms", (e) => {
-    const { syncAllRooms } = require(`${__hooks}/utils/rooms.js`);
-    let updated = syncAllRooms();
-    
-    return e.json(200, { 
-        "status": "success", 
-        "updated_rooms": updated 
-    });
-});
+  const { syncAllRooms } = require(`${__hooks}/utils/rooms.js`)
+  const result = syncAllRooms()
+
+  return e.json(result.status === "success" ? 200 : 500, result)
+
+}, $apis.requireSuperuserAuth())
+
+// room_sync_config est un singleton : un seul enregistrement de config.
+onRecordCreate((e) => {
+  if (e.app.countRecords("room_sync_config") > 0) {
+    throw new BadRequestError("room_sync_config ne peut contenir qu'un seul enregistrement : modifie l'existant.")
+  }
+  e.next()
+}, "room_sync_config")
